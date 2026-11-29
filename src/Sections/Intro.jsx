@@ -1,7 +1,8 @@
 import { useRef, useState } from "react"
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion"
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion"
 import "@fontsource/bebas-neue"
 import "@fontsource/pirata-one"
+import LiquidImage from "../ui/LiquidImage"
 
 // ── Add more photos here (put the files in the public folder) ──
 const PHOTOS = ["/hurayracodes.png"]
@@ -37,7 +38,7 @@ function Intro() {
   return (
     <section
       ref={ref}
-      className="relative flex h-svh min-h-[520px] flex-col items-center justify-between overflow-hidden bg-black px-4 pb-4 pt-12 lg:pb-6"
+      className="relative flex h-svh min-h-[520px] flex-col items-center justify-between overflow-hidden bg-black px-4 pb-28 pt-12 lg:pb-6"
     >
       {/* soft smoke on the left */}
       <div
@@ -57,21 +58,11 @@ function Intro() {
           aria-label="Change the photo caption"
         >
           <span
-            className="relative block aspect-square overflow-hidden bg-neutral-900"
+            className="relative block aspect-square"
             style={{ boxShadow: "-3px 0 12px rgba(70,130,255,0.35), 3px 0 14px rgba(255,110,40,0.4)" }}
           >
-            <AnimatePresence initial={false}>
-              <motion.img
-                key={clicks}
-                src={photo}
-                alt="Abu Hurayra"
-                className="absolute inset-0 h-full w-full object-cover"
-                initial={{ opacity: 0, scale: 1.15, filter: "blur(10px)" }}
-                animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.45 }}
-              />
-            </AnimatePresence>
+            {/* melts when the cursor moves over it, shakes on click */}
+            <LiquidImage src={photo} alt="Abu Hurayra" pulse={clicks} />
           </span>
 
           <span

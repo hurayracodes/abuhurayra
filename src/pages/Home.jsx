@@ -3,7 +3,6 @@ import Quote from "../Sections/Quote";
 import Intro from "../Sections/Intro";
 // import Experience from "../Sections/Experience";
 import Projects from "../Sections/Projects";
-import Knowledge from "../Sections/Knowledge";
 import Testimonials from "../Sections/Testimonials";
 import Contact from "../Sections/Contact";
 import ScrollSheet from "../Sections/ScrollSheet";
@@ -26,18 +25,10 @@ function Home() {
       <ScrollSheet>
         <Intro />
       </ScrollSheet>
-{/* 
-      <ScrollSheet>
-        <Experience />
-      </ScrollSheet> */}
 
       {/* Projects section */}
       <ScrollSheet>
         <Projects />
-      </ScrollSheet>
-
-      <ScrollSheet>
-        <Knowledge />
       </ScrollSheet>
 
       {/* Testimonials section */}

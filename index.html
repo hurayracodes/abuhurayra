@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
 
 <head>
   <meta charset="UTF-8" />
@@ -44,12 +44,6 @@
 
 <body>
   <div id="root"></div>
-  <script>
-  try {
-    var t = localStorage.getItem("theme");
-    if (t !== "light") document.documentElement.classList.add("dark");
-  } catch (e) { document.documentElement.classList.add("dark"); }
-</script>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 

@@ -1,13 +1,13 @@
 import { useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
-import Navigation from "./components/layout/Navigation";
 import Footer from "./components/layout/Footer";
+import TopNav from "./components/layout/TopNav";
 import Home from "./pages/Home";
 import BlogPage from "./pages/Blog";
 import BlogPostPage from "./pages/BlogPost";
-import About from "./Sections/About";
+import About from "./pages/About";
 import Projects from "./Sections/Projects";
-import Contact from "./Sections/Contact";
+import Contact from "./pages/Contact";
 import Testimonials from "./Sections/Testimonials";
 
 function ScrollToTop() {
@@ -39,8 +39,8 @@ function ScrollToTop() {
 export default function App() {
   return (
     <>
-      <Navigation />
       <ScrollToTop />
+      <TopNav />
       <Routes>
         <Route
           path="/"

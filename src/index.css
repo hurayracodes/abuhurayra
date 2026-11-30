@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  color-scheme: dark;
+}
+
 /* ===== LIGHT MODE ===== */
 :root {
   --page: #cfd1ce;                    /* soft sage, aankhon ko araam */

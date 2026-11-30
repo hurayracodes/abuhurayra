@@ -1,10 +1,7 @@
 import Hero from "../Sections/Hero";
 import Quote from "../Sections/Quote";
 import Intro from "../Sections/Intro";
-// import Experience from "../Sections/Experience";
 import Projects from "../Sections/Projects";
-import Testimonials from "../Sections/Testimonials";
-import Contact from "../Sections/Contact";
 import ScrollSheet from "../Sections/ScrollSheet";
 import CursorSmoke from "../ui/CursorSmoke";
 
@@ -29,16 +26,6 @@ function Home() {
       {/* Projects section */}
       <ScrollSheet>
         <Projects />
-      </ScrollSheet>
-
-      {/* Testimonials section */}
-      <ScrollSheet>
-        <Testimonials />
-      </ScrollSheet>
-
-      {/* Contact section */}
-      <ScrollSheet last>
-        <Contact />
       </ScrollSheet>
     </div>
   );

@@ -2,7 +2,7 @@ import { motion, useMotionTemplate, useMotionValue, useSpring } from "framer-mot
 import FancyText from "../ui/FancyText"
 
 // ── Write your quote here (two short lines) ──
-const QUOTE = ["“Clean code whispers,", "great craft speaks”"]
+const QUOTE = ["“No try/catch needed,", "when it’s you”"]
 
 function Quote() {
   // soft light that follows the mouse

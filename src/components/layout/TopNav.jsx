@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Link, NavLink, useLocation } from "react-router-dom"
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion"
+import { AnimatePresence, motion } from "framer-motion"
 import "@fontsource/bebas-neue"
 import "@fontsource/pirata-one"
 
@@ -36,20 +36,33 @@ const Gothic = ({ children }) =>
 
 function TopNav() {
   const [open, setOpen] = useState(false)
-  const [small, setSmall] = useState(false) // becomes small after scrolling
   const { pathname } = useLocation()
-  const { scrollY } = useScroll()
+  const [scroll, setScroll] = useState(0)
+  const [onHero, setOnHero] = useState(pathname === "/")
   const panel = useRef(null)
   const button = useRef(null)
 
-  useMotionValueEvent(scrollY, "change", (y) => setSmall(y > 60))
+  useEffect(() => {
+    setOpen(false) // close the menu when the page changes
 
-  // new page starts from the top
-  useLayoutEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" })
-    setSmall(false)
-    setOpen(false)
+    const update = () => {
+      // the top bar is hidden until the Home hero has scrolled away
+      const hero = document.querySelector("[data-hero]")
+      const heroEnd = (hero?.offsetHeight ?? window.innerHeight) - 80
+      setScroll(window.scrollY)
+      setOnHero(pathname === "/" && window.scrollY < heroEnd)
+    }
+    update()
+    window.addEventListener("scroll", update, { passive: true })
+    window.addEventListener("resize", update)
+    return () => {
+      window.removeEventListener("scroll", update)
+      window.removeEventListener("resize", update)
+    }
   }, [pathname])
+
+  // big name only at the top of the About page, small pill everywhere else
+  const big = pathname === "/about" && scroll < 60
 
   // while the menu is open: no page scroll, Esc closes, Tab stays inside
   useEffect(() => {
@@ -81,37 +94,45 @@ function TopNav() {
     }
   }, [open])
 
-  const glass = small ? "bg-black/70 shadow-lg backdrop-blur-md" : "bg-transparent"
+  const glass = "bg-black/70 shadow-lg backdrop-blur-md"
 
   return (
     <>
-      {/* ── Top bar: fixed, so it stays while you scroll ── */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex items-center justify-between px-3 pt-3 lg:px-6 lg:pt-4">
-        <Link
-          to="/"
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className={`pointer-events-auto rounded-full px-3 py-1 uppercase leading-none transition-all duration-300 ${glass} ${
-            small ? "text-2xl" : "text-[clamp(2.25rem,5vw,4.5rem)] opacity-85 hover:opacity-100"
-          }`}
-          style={{ ...FONT, color: PINK, textShadow: "0 2px 14px rgba(0,0,0,0.35)" }}
-        >
-          <Gothic>{TOP_NAME}</Gothic>
-        </Link>
+      {/* ── Top bar: fixed, so it stays while you scroll (not shown on the hero) ── */}
+      <AnimatePresence>
+        {!onHero && (
+          <motion.header
+            key="bar"
+            className="pointer-events-none fixed inset-x-0 top-0 z-50 h-0"
+            initial={{ opacity: 0, y: -24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -24 }}
+            transition={{ duration: 0.25 }}
+          >
+            <Link
+              to="/"
+              className={`pointer-events-auto absolute left-3 top-3 whitespace-nowrap rounded-full px-3 py-1 uppercase leading-none transition-all duration-300 lg:left-6 ${
+                big ? "text-[clamp(2rem,3.5vw,3.25rem)]" : `text-2xl ${glass}`
+              }`}
+              style={{ ...FONT, color: PINK }}
+            >
+              <Gothic>{TOP_NAME}</Gothic>
+            </Link>
 
-        <button
-          ref={button}
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Open menu"
-          aria-expanded={open}
-          className={`group pointer-events-auto flex h-12 w-12 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-full text-white transition-colors duration-300 ${
-            small ? glass : "bg-black/30 backdrop-blur-sm hover:bg-black/60"
-          }`}
-        >
-          <span className="h-0.5 w-7 bg-current transition-all group-hover:w-5" />
-          <span className="h-0.5 w-7 bg-current transition-all group-hover:w-8" />
-        </button>
-      </header>
+            <button
+              ref={button}
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={open}
+              className={`group pointer-events-auto absolute right-3 top-3 flex h-12 w-12 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-full text-white lg:right-6 ${glass}`}
+            >
+              <span className="h-0.5 w-7 bg-current transition-all group-hover:w-5" />
+              <span className="h-0.5 w-7 bg-current transition-all group-hover:w-8" />
+            </button>
+          </motion.header>
+        )}
+      </AnimatePresence>
 
       {/* ── Menu card ── */}
       <AnimatePresence>
@@ -182,7 +203,11 @@ function TopNav() {
                     <NavLink
                       to={link.to}
                       end
-                      onClick={() => setOpen(false)}
+                      onClick={() => {
+                        setOpen(false)
+                        // already on this page: just go to the top
+                        if (link.to === pathname) window.scrollTo({ top: 0, behavior: "smooth" })
+                      }}
                       className={({ isActive }) =>
                         `block text-[clamp(2.25rem,7svh,3rem)] uppercase leading-[1.15] transition-all hover:translate-x-2 hover:text-[#f3c6d6] ${
                           isActive ? "text-[#f3c6d6]" : "text-white"

@@ -1,10 +1,13 @@
 import { memo, useEffect, useState } from "react"
 import { motion } from "framer-motion"
-import "@fontsource-variable/archivo/wdth.css" // wide font for the big name
 import MeadowScene from "./MeadowScene"
+import LiquidText from "../ui/LiquidText"
 
 // ── Edit your content here ──
 const KEYWORDS = ["UI/UX Design", "Backend Logic", "Bug Fixing"]
+
+// where the Morning / Evening buttons are: "top" (top right) or "bottom" (under the keywords)
+const TOGGLE_SPOT = "top"
 
 // value sets the sun: 0 = bright morning, higher = later (1.65 = evening)
 const TIMES = [
@@ -104,8 +107,31 @@ function Keywords() {
 function HeroMeadow() {
   const [time, setTime] = useState(TIMES[0].value)
 
+  const toggle = (
+    <div
+      role="group"
+      aria-label="Time of day"
+      className="pointer-events-auto flex gap-1 rounded-full border border-white/20 bg-black/35 p-1 backdrop-blur-md"
+    >
+      {TIMES.map((t) => (
+        <button
+          key={t.label}
+          type="button"
+          onClick={() => setTime(t.value)}
+          aria-pressed={time === t.value}
+          className={`cursor-pointer rounded-full px-4 py-1.5 font-mono text-xs tracking-wide transition ${
+            time === t.value ? "bg-white text-black [text-shadow:none]" : "text-white/80 hover:text-white"
+          }`}
+        >
+          {t.label}
+        </button>
+      ))}
+    </div>
+  )
+
   return (
-    <section className="relative h-svh min-h-[640px] lg:min-h-[480px] w-full overflow-hidden text-white">
+    // data-hero: the top navigation stays hidden while this section is on screen
+    <section data-hero className="relative h-svh min-h-[640px] lg:min-h-[480px] w-full overflow-hidden text-white">
       <Background time={time} />
 
       {/* Soft shade so the text stays readable on a bright sky */}
@@ -114,32 +140,14 @@ function HeroMeadow() {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 110% 60% at 0% 20%, rgba(5,8,16,0.65), transparent 70%), linear-gradient(to top, rgba(5,6,8,0.4), transparent 32%)",
+            "radial-gradient(ellipse 110% 60% at 0% 20%, rgba(5,8,16,0.65), transparent 70%), linear-gradient(to top, rgba(5,6,8,0.6), transparent 45%)",
         }}
       />
 
       {/* pointer-events-none: mouse passes through to the grass */}
       <div className="pointer-events-none relative z-10 h-full [text-shadow:0_1px_12px_rgba(0,0,0,0.35)]">
-        {/* ── Morning / Evening ── */}
-        <div
-          role="group"
-          aria-label="Time of day"
-          className="pointer-events-auto absolute right-5 top-5 flex gap-1 rounded-full border border-white/20 bg-black/35 p-1 backdrop-blur-md lg:right-8 lg:top-6"
-        >
-          {TIMES.map((t) => (
-            <button
-              key={t.label}
-              type="button"
-              onClick={() => setTime(t.value)}
-              aria-pressed={time === t.value}
-              className={`cursor-pointer rounded-full px-4 py-1.5 font-mono text-xs tracking-wide transition ${
-                time === t.value ? "bg-white text-black [text-shadow:none]" : "text-white/80 hover:text-white"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+        {/* ── Morning / Evening: top right ── */}
+        {TOGGLE_SPOT === "top" && <div className="absolute right-5 top-5 lg:right-8 lg:top-6">{toggle}</div>}
 
         {/* ── Top left: description + buttons ── */}
         <motion.div {...reveal(1)} className="absolute left-5 top-20 max-w-[420px] pr-5 lg:left-8 lg:top-6">
@@ -168,37 +176,15 @@ function HeroMeadow() {
 
         {/* ── Bottom: keywords + big name ── */}
         <div className="absolute inset-x-5 bottom-5 flex flex-col gap-5 lg:inset-x-8 lg:flex-row lg:items-end lg:justify-between">
-          <motion.div {...reveal(2)} className="flex flex-col gap-6 lg:gap-10">
+          <motion.div {...reveal(2)} className="flex flex-col items-start gap-5 lg:gap-8">
             <Keywords />
-            <p className="hidden font-mono text-sm tracking-wide text-white/80 lg:block">
-              © {new Date().getFullYear()} — Full Stack Developer
-            </p>
+            {TOGGLE_SPOT === "bottom" && toggle}
           </motion.div>
 
-          <motion.h1 {...reveal(3)} className="w-full lg:w-[min(56vw,105svh)]">
+          {/* name: same font as the top navigation, melts under the cursor */}
+          <motion.h1 {...reveal(3)} className="shrink-0">
             <span className="sr-only">Abu Hurayra, Full Stack Developer</span>
-            <svg aria-hidden="true" viewBox="0 0 1000 280" className="block h-auto w-full overflow-visible">
-              <defs>
-                <linearGradient id="nameFill" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#ffffff" />
-                  <stop offset="45%" stopColor="#e4f7fb" stopOpacity="0.86" />
-                  <stop offset="70%" stopColor="#ffe3d6" stopOpacity="0.9" />
-                  <stop offset="100%" stopColor="#ffffff" />
-                </linearGradient>
-              </defs>
-              <g
-                fill="url(#nameFill)"
-                fontSize="180"
-                style={{ fontFamily: '"Archivo Variable", sans-serif', fontWeight: 900, fontVariationSettings: '"wdth" 125', textShadow: "none" }}
-              >
-                <text x="0" y="132" textLength="480" lengthAdjust="spacingAndGlyphs">
-                  ABU
-                </text>
-                <text x="0" y="276" textLength="1000" lengthAdjust="spacingAndGlyphs">
-                  HURAYRA
-                </text>
-              </g>
-            </svg>
+            <LiquidText lines={["Abu", "Hurayra"]} className="text-[min(30vw,22svh)] lg:text-[min(16vw,23svh)]" />
           </motion.h1>
         </div>
       </div>
